@@ -1,0 +1,57 @@
+name: iOS Unsigned IPA
+
+# Builds an unsigned .ipa for sideloading (AltStore / Sideloadly / TrollStore 等
+# 自签名工具), so the ported source can be turned back into an installable app
+# without any Apple developer credentials.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | tail -5
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -project ios/CodaIOS.xcodeproj \
+            -scheme CodaIOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package .ipa
+        run: |
+          cd build/Build/Products/Release-iphoneos
+          ls -la
+          rm -rf Payload Coda-iOS-unsigned.ipa
+          mkdir -p Payload
+          cp -R CodaIOS.app Payload/
+          zip -qry Coda-iOS-unsigned.ipa Payload
+          ls -lh Coda-iOS-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Coda-iOS-unsigned
+          path: build/Build/Products/Release-iphoneos/Coda-iOS-unsigned.ipa
+          if-no-files-found: error

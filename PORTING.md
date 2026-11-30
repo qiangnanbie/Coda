@@ -23,7 +23,7 @@
 | `Archive/` `ThirdPartyNotices/` | 归档资料与第三方声明 | 原样 |
 | `Package.swift` `Package.resolved` `Makefile` | SwiftPM 清单与入口 | 原样 |
 
-合计 821 个文件，源码主体 498 个 `.swift` 文件。
+合计 821 个上游文件（全部到位），源码主体 498 个 `.swift` 文件；其中 817 个文件与上游逐字节一致，4 个文件为构建修复与身份调整，另新增 `PORTING.md` 与 `ios-unsigned.yml`。
 
 ## 如何重建（重新构建出软件本体）
 
@@ -75,9 +75,11 @@ bash Scripts/deploy-mac-dev.sh debug
 2. `Tests/CodaCoreTests/FluidBackgroundTests.swift`：把亮度计算的 `reduce` 拆成具名局部变量。
    单表达式形式在 Swift 6.2 上触发 “unable to type-check this expression in reasonable time”，
    数值与断言完全等价。
-3. `.github/workflows/ci.yml`：在原有 `swift build` / `swift test` / `build-app.sh` 之后追加
-   `actions/upload-artifact@v4`，把重建出的 `Coda.app` 作为构建产物（`Coda-app-unsigned`）上传，
-   可直接下载。
+3. `.github/workflows/`：
+   - `ci.yml` 在原有 `swift build` / `swift test` / `build-app.sh` 之后追加
+     `actions/upload-artifact@v4`，把重建出的 macOS `Coda.app` 作为工件（`Coda-app-unsigned`）上传。
+   - 新增 `ios-unsigned.yml`（手动触发）：用 `CODE_SIGNING_ALLOWED=NO` 构建 iOS 应用并打包成
+     免签名 `.ipa`（`Coda-iOS-unsigned`），可用 AltStore / Sideloadly 等工具自签名侧载。
 4. `Config/AppIdentity.xcconfig`：`CODA_REPOSITORY` 由 `Wow-CaiCai/Coda` 改为 `qiangnanbie/Coda`，
    让应用内「关于」页与更新检查指向本仓库；`CODA_DEVELOPER_NAME` 保留原作者署名。
 
