@@ -69,9 +69,19 @@ bash Scripts/deploy-mac-dev.sh debug
 
 ## 与原仓库的差异
 
-1. 新增本文件 `PORTING.md`。
-2. `README.md` 顶部加了一段移植来源说明，正文未改。
-3. 其余文件（含 `.github/`、`AGENTS.md`、`Config/`、`Scripts/`）逐字节与上游 `6bcc56c` 一致。
+为使移植后的源码能在当前 Swift 6.2 / macOS 26 工具链上重新构建并跑通测试，共有 4 处改动，均不涉及业务逻辑：
+
+1. 新增本文件 `PORTING.md`，`README.md` 顶部加移植来源说明，正文未改。
+2. `Tests/CodaCoreTests/FluidBackgroundTests.swift`：把亮度计算的 `reduce` 拆成具名局部变量。
+   单表达式形式在 Swift 6.2 上触发 “unable to type-check this expression in reasonable time”，
+   数值与断言完全等价。
+3. `.github/workflows/ci.yml`：在原有 `swift build` / `swift test` / `build-app.sh` 之后追加
+   `actions/upload-artifact@v4`，把重建出的 `Coda.app` 作为构建产物（`Coda-app-unsigned`）上传，
+   可直接下载。
+4. `Config/AppIdentity.xcconfig`：`CODA_REPOSITORY` 由 `Wow-CaiCai/Coda` 改为 `qiangnanbie/Coda`，
+   让应用内「关于」页与更新检查指向本仓库；`CODA_DEVELOPER_NAME` 保留原作者署名。
+
+其余文件（含 `Sources/`、`ios/`、`Scripts/`、`AGENTS.md`、`ThirdPartyNotices/`）逐字节与上游 `6bcc56c` 一致。
 
 ## 许可与致谢
 

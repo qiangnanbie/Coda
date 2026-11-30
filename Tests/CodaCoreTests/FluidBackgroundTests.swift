@@ -313,9 +313,13 @@ import Testing
             Double(zip(a, b).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) }) / Double(a.count)
         }
         func brightness(_ p: [UInt8]) -> Double {
-            stride(from: 0, to: p.count, by: 4).reduce(0.0) {
+            // Split into a named sum: the single-expression form trips Swift's
+            // type checker ("unable to type-check in reasonable time") on
+            // Swift 6.2 / macOS 26 toolchains.
+            let weightedSum = stride(from: 0, to: p.count, by: 4).reduce(0.0) {
                 $0 + Double(p[$1]) * 0.114 + Double(p[$1 + 1]) * 0.587 + Double(p[$1 + 2]) * 0.299
-            } / Double(300 * 210)
+            }
+            return weightedSum / Double(300 * 210)
         }
         let flow = try [4, 8, 12, 16, 20].map { difference(start, try render(time: Float($0))) }
         #expect(flow.max()! > 4)
