@@ -14,15 +14,12 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
       - name: Build
         run: swift build
-
-      - name: Test
-        run: swift test
 
       # Same invocation as release.yml, minus signing / notarization: the
       # script's own ad-hoc signature is all an unsigned build gets.
@@ -37,3 +34,9 @@ jobs:
           name: Coda-app-unsigned
           path: .build/app/Coda.app
           if-no-files-found: error
+
+      # The test target is 131 files of heavy generics and takes a long time to
+      # type-check on a cold runner, so it runs last: a slow or failing suite
+      # still leaves the rebuilt app above downloadable.
+      - name: Test
+        run: swift test

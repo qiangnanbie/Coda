@@ -76,8 +76,9 @@ bash Scripts/deploy-mac-dev.sh debug
    单表达式形式在 Swift 6.2 上触发 “unable to type-check this expression in reasonable time”，
    数值与断言完全等价。
 3. `.github/workflows/`：
-   - `ci.yml` 在原有 `swift build` / `swift test` / `build-app.sh` 之后追加
-     `actions/upload-artifact@v4`，把重建出的 macOS `Coda.app` 作为工件（`Coda-app-unsigned`）上传。
+   - `ci.yml` 调整了步骤顺序并放宽超时（45 → 90 分钟）：`swift build` → 打 `.app` → 上传
+     `Coda-app-unsigned` 工件 → 最后跑 `swift test`。测试 target 有 131 个文件、泛型很重，
+     冷机首次类型检查耗时长，放在最后可以保证重建出的 `Coda.app` 一定先落袋。
    - 新增 `ios-unsigned.yml`（手动触发）：用 `CODE_SIGNING_ALLOWED=NO` 构建 iOS 应用并打包成
      免签名 `.ipa`（`Coda-iOS-unsigned`），可用 AltStore / Sideloadly 等工具自签名侧载。
 4. `Config/AppIdentity.xcconfig`：`CODA_REPOSITORY` 由 `Wow-CaiCai/Coda` 改为 `qiangnanbie/Coda`，
