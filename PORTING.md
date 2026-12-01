@@ -79,6 +79,9 @@ bash Scripts/deploy-mac-dev.sh debug
    - `ci.yml` 调整了步骤顺序并放宽超时（45 → 90 分钟）：`swift build` → 打 `.app` → 上传
      `Coda-app-unsigned` 工件 → 最后跑 `swift test`。测试 target 有 131 个文件、泛型很重，
      冷机首次类型检查耗时长，放在最后可以保证重建出的 `Coda.app` 一定先落袋。
+     测试步骤带 25 分钟硬性 alarm 且为 advisory（`continue-on-error`）：套件里有依赖真实音频设备 /
+     网络的用例，在无设备的 runner 上会阻塞（实测约 1058 个用例通过后进程停住），
+     阻塞或偶发的时序断言不应让已经构建好的应用不可下载。
    - 新增 `ios-unsigned.yml`（手动触发）：用 `CODE_SIGNING_ALLOWED=NO` 构建 iOS 应用并打包成
      免签名 `.ipa`（`Coda-iOS-unsigned`），可用 AltStore / Sideloadly 等工具自签名侧载。
 4. `Config/AppIdentity.xcconfig`：`CODA_REPOSITORY` 由 `Wow-CaiCai/Coda` 改为 `qiangnanbie/Coda`，
